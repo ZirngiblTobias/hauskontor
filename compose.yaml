@@ -1,0 +1,21 @@
+services:
+  hauskontor:
+    build: .
+    container_name: hauskontor
+    restart: unless-stopped
+    ports:
+      # Standard: nur an die in .env eingetragene IP binden (z. B. LAN-IP des Servers).
+      - "${BIND_IP:-0.0.0.0}:${APP_PORT:-3000}:3000"
+    environment:
+      APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Berlin}
+      # Optionaler Passwortschutz – beide Werte setzen, um ihn zu aktivieren.
+      AUTH_USER: ${AUTH_USER:-}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:-}
+    volumes:
+      - data:/data
+
+volumes:
+  data:
+    # Fester Name, damit die Daten nicht vom Ordnernamen abhängen.
+    # Umstieg vom alten "Haushaltsbuch": in .env DATA_VOLUME=haushaltsbuch_household_data setzen.
+    name: ${DATA_VOLUME:-hauskontor_data}

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f6f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Hauskontor">
+  <meta name="description" content="Dein privates Haushaltsbuch auf deinem eigenen Server">
+  <title>Hauskontor</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <!-- Farbschema vor dem ersten Zeichnen setzen, damit nichts aufblitzt -->
+  <script src="/js/theme-init.js"></script>
+</head>
+<body>
+  <div class="app">
+    <!-- ============ Kopfzeile ============ -->
+    <header class="topbar">
+      <div class="brand">
+        <div>
+          <p class="brand-name">Hauskontor</p>
+          <h1>Haushaltsbuch</h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="themeBtn" class="icon-button" type="button" aria-label="Farbschema wechseln">
+          <svg aria-hidden="true"><use href="/icons.svg#i-moon"></use></svg>
+        </button>
+        <button id="backupBtn" class="icon-button" type="button" aria-label="Backup herunterladen" title="Backup herunterladen">
+          <svg aria-hidden="true"><use href="/icons.svg#i-download"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ Monatsauswahl ============ -->
+    <nav class="month-nav" aria-label="Monat wählen">
+      <button id="prevMonth" class="icon-button" type="button" aria-label="Vorheriger Monat">
+        <svg aria-hidden="true"><use href="/icons.svg#i-chevron-left"></use></svg>
+      </button>
+      <label class="month-label">
+        <span id="monthLabel">Dieser Monat</span>
+        <small id="monthHint">aktueller Monat</small>
+        <input id="monthPicker" type="month" aria-label="Monat auswählen">
+      </label>
+      <button id="nextMonth" class="icon-button" type="button" aria-label="Nächster Monat">
+        <svg aria-hidden="true"><use href="/icons.svg#i-chevron-right"></use></svg>
+      </button>
+    </nav>
+
+    <main id="main">
+      <!-- ============ Übersicht ============ -->
+      <section id="uebersicht" class="overview" aria-label="Monatsübersicht">
+        <div class="balance-card">
+          <div class="balance-head">
+            <span>Verfügbarer Überschuss</span>
+            <span id="savingsRate" class="pill">0 % gespart</span>
+          </div>
+          <div id="remaining" class="balance-value">0,00 €</div>
+          <p id="balanceNote" class="balance-note">Einnahmen minus Ausgaben und Sparen</p>
+          <div class="balance-bar" aria-hidden="true">
+            <span id="barExpenses" class="seg seg-expense"></span>
+            <span id="barSavings" class="seg seg-savings"></span>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card">
+            <span class="stat-icon tone-income"><svg aria-hidden="true"><use href="/icons.svg#i-trending-up"></use></svg></span>
+            <p>Einnahmen</p>
+            <strong id="incomeTotal">0,00 €</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon tone-expense"><svg aria-hidden="true"><use href="/icons.svg#i-trending-down"></use></svg></span>
+            <p>Ausgaben</p>
+            <strong id="expenseTotal">0,00 €</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon tone-savings"><svg aria-hidden="true"><use href="/icons.svg#i-piggy-bank"></use></svg></span>
+            <p>Gespart</p>
+            <strong id="savingsTotal">0,00 €</strong>
+          </article>
+        </div>
+      </section>
+
+      <div class="columns">
+        <div class="col col-left">
+          <!-- ============ Neue Buchung ============ -->
+          <section id="buchung" class="section order-1">
+            <div class="section-head">
+              <div><p class="eyebrow">Dein Geld</p><h2>Neue Buchung</h2></div>
+            </div>
+            <form id="transactionForm" class="card form-card" autocomplete="off">
+              <div class="segmented" role="radiogroup" aria-label="Art der Buchung">
+                <label><input type="radio" name="kind" value="expense" checked><span>Ausgabe</span></label>
+                <label><input type="radio" name="kind" value="income"><span>Einnahme</span></label>
+              </div>
+
+              <label class="amount-field">
+                <span class="visually-hidden">Betrag in Euro</span>
+                <input id="amount" name="amount" type="text" inputmode="decimal" placeholder="0,00" required>
+                <span class="currency">€</span>
+              </label>
+
+              <div class="form-row">
+                <label class="field"><span>Kategorie</span><select id="category" name="category" required></select></label>
+                <label class="field"><span>Datum</span><input id="bookedOn" name="booked_on" type="date" required></label>
+              </div>
+              <label class="field"><span>Notiz <small>(optional)</small></span><input name="description" maxlength="180" placeholder="z. B. Wocheneinkauf"></label>
+              <label class="field" id="potField">
+                <span>Spartopf <small>(optional)</small></span>
+                <select id="transactionPot"><option value="">Keinem Spartopf zuordnen</option></select>
+                <small id="potHint" class="hint">Eine zugeordnete Ausgabe wird aus dem Topf bezahlt.</small>
+              </label>
+              <button class="button primary block" type="submit">
+                <svg aria-hidden="true"><use href="/icons.svg#i-check"></use></svg> Buchung speichern
+              </button>
+            </form>
+          </section>
+
+          <!-- ============ Buchungsliste ============ -->
+          <section id="buchungen" class="section order-6">
+            <div class="section-head">
+              <div><p class="eyebrow">Dein Monat</p><h2>Buchungen</h2></div>
+              <span id="txCount" class="pill">0</span>
+            </div>
+            <div class="card filter-card">
+              <label class="field search-field">
+                <span class="visually-hidden">Suchen</span>
+                <svg aria-hidden="true"><use href="/icons.svg#i-search"></use></svg>
+                <input id="transactionSearch" type="search" placeholder="Suchen nach Text oder Kategorie">
+              </label>
+              <div class="form-row">
+                <label class="field"><span>Art</span>
+                  <select id="transactionType">
+                    <option value="all">Alle</option>
+                    <option value="expense">Ausgaben</option>
+                    <option value="income">Einnahmen</option>
+                  </select>
+                </label>
+                <label class="field"><span>Kategorie</span><select id="transactionCategory"></select></label>
+              </div>
+              <div class="filter-foot">
+                <p id="transactionFilterSummary" class="muted small"></p>
+                <button id="exportCsvBtn" type="button" class="button ghost small">
+                  <svg aria-hidden="true"><use href="/icons.svg#i-file-spreadsheet"></use></svg> CSV
+                </button>
+              </div>
+            </div>
+            <div id="transactionsList" class="list-groups"></div>
+          </section>
+        </div>
+
+        <div class="col col-right">
+          <!-- ============ Kategorien ============ -->
+          <section id="kategorien" class="section order-2">
+            <div class="section-head">
+              <div><p class="eyebrow">Wohin geht dein Geld?</p><h2>Ausgaben nach Kategorie</h2></div>
+            </div>
+            <div id="categoryBreakdown" class="card list"></div>
+          </section>
+
+          <!-- ============ Budgets ============ -->
+          <section id="budgets" class="section order-3">
+            <div class="section-head">
+              <div><p class="eyebrow">Im Blick behalten</p><h2>Budgets</h2></div>
+              <button id="addBudgetBtn" class="button soft small" type="button">
+                <svg aria-hidden="true"><use href="/icons.svg#i-plus"></use></svg> Budget
+              </button>
+            </div>
+            <div id="budgetsList" class="card list"></div>
+          </section>
+
+          <!-- ============ Wiederkehrende Ausgaben ============ -->
+          <section id="fixkosten" class="section order-4">
+            <div class="section-head">
+              <div><p class="eyebrow">Automatisch planen</p><h2>Fixkosten</h2></div>
+              <button id="addRecurringBtn" class="button soft small" type="button">
+                <svg aria-hidden="true"><use href="/icons.svg#i-plus"></use></svg> Regel
+              </button>
+            </div>
+            <div id="recurringPending"></div>
+            <div id="recurringList" class="card list"></div>
+            <details class="card forecast" id="forecastPanel">
+              <summary>
+                <span>
+                  <svg aria-hidden="true"><use href="/icons.svg#i-calendar-clock"></use></svg>
+                  Nächste 90 Tage
+                </span>
+                <strong id="recurringForecastTotal">0,00 €</strong>
+              </summary>
+              <p class="muted small">Vorschau aktiver Regeln. Geplante Beträge, keine Bankdaten.</p>
+              <div id="recurringForecast"></div>
+            </details>
+          </section>
+
+          <!-- ============ Sparen ============ -->
+          <section id="sparen" class="section order-5">
+            <div class="section-head">
+              <div><p class="eyebrow">Virtuelles Sparkonto</p><h2>Spartöpfe</h2></div>
+              <div class="head-actions">
+                <button id="transferPotBtn" class="button soft small" type="button" aria-label="Zwischen Töpfen umbuchen">
+                  <svg aria-hidden="true"><use href="/icons.svg#i-arrow-left-right"></use></svg>
+                </button>
+                <button id="addPotBtn" class="button soft small" type="button">
+                  <svg aria-hidden="true"><use href="/icons.svg#i-plus"></use></svg> Topf
+                </button>
+              </div>
+            </div>
+            <div class="pot-total card">
+              <span>Gesamt in Spartöpfen</span>
+              <strong id="potTotal">0,00 €</strong>
+            </div>
+            <div id="potsList" class="pot-grid"></div>
+            <details class="card movements" id="movementsPanel">
+              <summary>
+                <span><svg aria-hidden="true"><use href="/icons.svg#i-history"></use></svg> Letzte Bewegungen</span>
+              </summary>
+              <div id="movementsList"></div>
+            </details>
+
+            <div class="section-head sub-head">
+              <div><p class="eyebrow">Optional</p><h2>Sparziele</h2></div>
+              <button id="addGoalBtn" class="button soft small" type="button">
+                <svg aria-hidden="true"><use href="/icons.svg#i-plus"></use></svg> Ziel
+              </button>
+            </div>
+            <div id="goalsList" class="card list"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ============ Backup ============ -->
+      <section class="backup card">
+        <svg class="backup-icon" aria-hidden="true"><use href="/icons.svg#i-shield-check"></use></svg>
+        <div>
+          <h3>Deine Daten, dein Server</h3>
+          <p class="muted small">Alles liegt in einer SQLite-Datei auf deinem Server. Lade regelmäßig ein Backup herunter.</p>
+        </div>
+        <div class="backup-actions">
+          <button id="backupBtn2" class="button ghost small" type="button">
+            <svg aria-hidden="true"><use href="/icons.svg#i-download"></use></svg> Export
+          </button>
+          <button id="restoreBtn" class="button ghost small" type="button">
+            <svg aria-hidden="true"><use href="/icons.svg#i-upload"></use></svg> Import
+          </button>
+        </div>
+        <input id="restoreFile" type="file" accept="application/json,.json" hidden>
+      </section>
+    </main>
+
+    <!-- ============ Navigation unten ============ -->
+    <nav class="bottom-nav" aria-label="Bereiche">
+      <a href="#uebersicht" data-section="uebersicht" class="active"><svg aria-hidden="true"><use href="/icons.svg#i-house"></use></svg>Übersicht</a>
+      <a href="#buchung" data-section="buchung"><svg aria-hidden="true"><use href="/icons.svg#i-plus"></use></svg>Buchung</a>
+      <a href="#fixkosten" data-section="fixkosten"><svg aria-hidden="true"><use href="/icons.svg#i-repeat"></use></svg>Fixkosten</a>
+      <a href="#sparen" data-section="sparen"><svg aria-hidden="true"><use href="/icons.svg#i-piggy-bank"></use></svg>Sparen</a>
+      <a href="#buchungen" data-section="buchungen"><svg aria-hidden="true"><use href="/icons.svg#i-receipt"></use></svg>Liste</a>
+    </nav>
+  </div>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <!-- ============ Dialoge ============ -->
+  <dialog id="recurringDialog">
+    <form id="recurringForm" class="dialog-form">
+      <button type="button" class="dialog-close" data-close aria-label="Schließen"><svg aria-hidden="true"><use href="/icons.svg#i-x"></use></svg></button>
+      <p class="eyebrow">Regel einrichten</p>
+      <h2 id="recurringDialogTitle">Wiederkehrende Ausgabe</h2>
+      <label class="field"><span>Bezeichnung</span><input id="recurringDescription" required maxlength="180" placeholder="z. B. Miete"></label>
+      <div class="form-row">
+        <label class="field"><span>Betrag in Euro</span><input id="recurringAmount" type="text" inputmode="decimal" placeholder="950,00" required></label>
+        <label class="field"><span>Kategorie</span><select id="recurringCategory" required></select></label>
+      </div>
+      <div class="form-row">
+        <label class="field"><span>Intervall</span>
+          <select id="recurringInterval">
+            <option value="monthly">Monatlich</option>
+            <option value="weekly">Wöchentlich</option>
+            <option value="quarterly">Vierteljährlich</option>
+            <option value="yearly">Jährlich</option>
+          </select>
+        </label>
+        <label class="field" id="recurringDayField"><span>Abbuchungstag</span><input id="recurringDay" type="number" inputmode="numeric" min="1" max="31" value="1" required></label>
+      </div>
+      <label class="field"><span id="recurringFirstDueLabel">Startmonat</span><input id="recurringFirstDue" type="date" required></label>
+      <label class="field"><span>Verhalten</span>
+        <select id="recurringMode">
+          <option value="automatic">Automatisch als Ausgabe buchen</option>
+          <option value="suggest">Als Vorschlag zur Bestätigung</option>
+        </select>
+      </label>
+      <p class="muted small">Gibt es den Tag in einem Monat nicht, wird der letzte Tag genommen (z. B. 28. Februar). Es wird nur in Hauskontor gebucht – nicht bei der Bank.</p>
+      <button class="button primary block" type="submit"><svg aria-hidden="true"><use href="/icons.svg#i-check"></use></svg> Regel speichern</button>
+      <p id="recurringMessage" class="form-error" role="alert"></p>
+      <div id="ruleStatusActions" class="dialog-actions" hidden>
+        <button id="ruleToggleBtn" class="button ghost small" type="button"><svg aria-hidden="true"><use href="/icons.svg#i-pause"></use></svg> <span>Pausieren</span></button>
+        <button id="ruleEndBtn" class="button ghost small danger" type="button"><svg aria-hidden="true"><use href="/icons.svg#i-x"></use></svg> Beenden</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="budgetDialog">
+    <form id="budgetForm" class="dialog-form">
+      <button type="button" class="dialog-close" data-close aria-label="Schließen"><svg aria-hidden="true"><use href="/icons.svg#i-x"></use></svg></button>
+      <p class="eyebrow">Monatlich planen</p>
+      <h2>Budget festlegen</h2>
+      <label class="field"><span>Kategorie</span><select id="budgetCategory" required></select></label>
+      <label class="field"><span>Monatsbudget in Euro</span><input id="budgetAmount" type="text" inputmode="decimal" placeholder="300" required></label>
+      <p class="muted small">Gibt es für die Kategorie schon ein Budget, wird es überschrieben.</p>
+      <button class="button primary block" type="submit"><svg aria-hidden="true"><use href="/icons.svg#i-check"></use></svg> Budget speichern</button>
+    </form>
+  </dialog>
+
+  <dialog id="potDialog">
+    <form id="potForm" class="dialog-form">
+      <button type="button" class="dialog-close" data-close aria-label="Schließen"><svg aria-hidden="true"><use href="/icons.svg#i-x"></use></svg></button>
+      <p class="eyebrow">Virtuelles Unterkonto</p>
+      <h2>Spartopf anlegen</h2>
+      <label class="field"><span>Name</span><input id="potName" placeholder="Urlaub" required maxlength="60"></label>
+      <label class="field"><span>Sparziel in Euro <small>(optional)</small></span><input id="potTarget" type="text" inputmode="decimal" placeholder="2.000"></label>
+      <fieldset class="field color-field">
+        <legend>Farbe</legend>
+        <div class="swatches">
+          <label><input type="radio" name="potColor" value="#20b996" checked><span style="--c:#20b996"></span></label>
+          <label><input type="radio" name="potColor" value="#5b8def"><span style="--c:#5b8def"></span></label>
+          <label><input type="radio" name="potColor" value="#e8b03f"><span style="--c:#e8b03f"></span></label>
+          <label><input type="radio" name="potColor" value="#f06a5f"><span style="--c:#f06a5f"></span></label>
+          <label><input type="radio" name="potColor" value="#9b7cf0"><span style="--c:#9b7cf0"></span></label>
+          <label><input type="radio" name="potColor" value="#e86fb0"><span style="--c:#e86fb0"></span></label>
+        </div>
+      </fieldset>
+      <button class="button primary block" type="submit"><svg aria-hidden="true"><use href="/icons.svg#i-check"></use></svg> Spartopf erstellen</button>
+    </form>
+  </dialog>
+
+  <dialog id="potActionDialog">
+    <form id="potActionForm" class="dialog-form">
+      <button type="button" class="dialog-close" data-close aria-label="Schließen"><svg aria-hidden="true"><use href="/icons.svg#i-x"></use></svg></button>
+      <p class="eyebrow">Spartopf</p>
+      <h2 id="potActionTitle">Geld bewegen</h2>
+      <input id="potActionId" type="hidden">
+      <div class="segmented">
+        <label><input type="radio" name="potActionType" value="Einzahlung" checked><span>Einzahlen</span></label>
+        <label><input type="radio" name="potActionType" value="Entnahme"><span>Entnehmen</span></label>
+      </div>
+      <label class="field"><span>Betrag in Euro</span><input id="potActionAmount" type="text" inputmode="decimal" required placeholder="100"></label>
+      <label class="field"><span>Datum</span><input id="potActionDate" type="date" required></label>
+      <label class="field"><span>Notiz <small>(optional)</small></span><input id="potActionNote" maxlength="180" placeholder="Monatliche Sparrate"></label>
+      <p class="muted small">Das verschiebt nur Geld innerhalb deiner Töpfe und ist keine Einnahme oder Ausgabe.</p>
+      <button class="button primary block" type="submit"><svg aria-hidden="true"><use href="/icons.svg#i-check"></use></svg> Speichern</button>
+    </form>
+  </dialog>
+
+  <dialog id="transferDialog">
+    <form id="transferForm" class="dialog-form">
+      <button type="button" class="dialog-close" data-close aria-label="Schließen"><svg aria-hidden="true"><use href="/icons.svg#i-x"></use></svg></button>
+      <p class="eyebrow">Geld neu verteilen</p>
+      <h2>Zwischen Töpfen umbuchen</h2>
+      <label class="field"><span>Von</span><select id="transferFrom" required></select></label>
+      <label class="field"><span>Nach</span><select id="transferTo" required></select></label>
+      <div class="form-row">
+        <label class="field"><span>Betrag in Euro</span><input id="transferAmount" type="text" inputmode="decimal" required placeholder="50"></label>
+        <label class="field"><span>Datum</span><input id="transferDate" type="date" required></label>
+      </div>
+      <button class="button primary block" type="submit"><svg aria-hidden="true"><use href="/icons.svg#i-arrow-left-right"></use></svg> Umbuchen</button>
+    </form>
+  </dialog>
+
+  <dialog id="goalDialog">
+    <form id="goalForm" class="dialog-form">
+      <button type="button" class="dialog-close" data-close aria-label="Schließen"><svg aria-hidden="true"><use href="/icons.svg#i-x"></use></svg></button>
+      <p class="eyebrow">Dein nächster Meilenstein</p>
+      <h2>Sparziel anlegen</h2>
+      <label class="field"><span>Name</span><input id="goalName" placeholder="Notgroschen" required maxlength="100"></label>
+      <label class="field"><span>Zielbetrag in Euro</span><input id="goalTarget" type="text" inputmode="decimal" placeholder="5.000" required></label>
+      <button class="button primary block" type="submit"><svg aria-hidden="true"><use href="/icons.svg#i-check"></use></svg> Sparziel speichern</button>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" class="confirm-dialog">
+    <div class="dialog-form">
+      <h2>Bist du sicher?</h2>
+      <p id="confirmText"></p>
+      <div class="confirm-actions">
+        <button type="button" class="button ghost" data-close>Abbrechen</button>
+        <button type="button" class="button primary" id="confirmOk">Ja, fortfahren</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

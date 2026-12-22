@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1fc9a0"/>
+      <stop offset="1" stop-color="#07564a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.25" cy="0.15" r="0.85">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe391"/>
+      <stop offset="1" stop-color="#eea223"/>
+    </linearGradient>
+    <linearGradient id="pageL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6f7f1"/>
+    </linearGradient>
+    <linearGradient id="pageR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9f2ea"/>
+      <stop offset="1" stop-color="#f7fdfb"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Hintergrund -->
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+
+  <!-- Dach -->
+  <path d="M206 488 L512 226 L818 488" fill="none" stroke="#063f35" stroke-opacity="0.25" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 14)"/>
+  <path d="M206 488 L512 226 L818 488" fill="none" stroke="#ffffff" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Schatten unter dem Buch -->
+  <ellipse cx="512" cy="828" rx="292" ry="30" fill="#032e27" opacity="0.38"/>
+
+  <!-- Aufgeschlagenes Buch als Hauskörper -->
+  <path d="M498 512 C430 472 338 466 254 488 L254 790 C338 768 430 774 498 814 Z" fill="url(#pageL)"/>
+  <path d="M526 512 C594 472 686 466 770 488 L770 790 C686 768 594 774 526 814 Z" fill="url(#pageR)"/>
+
+  <!-- Zeilen auf der linken Seite -->
+  <g stroke="#93d8c4" stroke-width="20" stroke-linecap="round" fill="none">
+    <path d="M314 580 C370 568 420 570 456 586"/>
+    <path d="M314 650 C370 638 420 640 456 656"/>
+    <path d="M314 720 C370 708 420 710 456 726"/>
+  </g>
+
+  <!-- Euro-Münze auf der rechten Seite -->
+  <circle cx="648" cy="652" r="92" fill="#a96a0b" opacity="0.28" transform="translate(0 8)"/>
+  <circle cx="648" cy="652" r="92" fill="url(#gold)"/>
+  <circle cx="648" cy="652" r="72" fill="none" stroke="#fff4c9" stroke-width="8" opacity="0.75"/>
+  <g stroke="#a3640a" stroke-width="17" stroke-linecap="round" fill="none">
+    <path d="M680 614 A46 46 0 1 0 680 690"/>
+    <path d="M604 638 L664 638"/>
+    <path d="M604 666 L657 666"/>
+  </g>
+</svg>
