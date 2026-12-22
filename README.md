@@ -91,6 +91,10 @@ Node.js · Express 5 · SQLite (better-sqlite3) · Vanilla JavaScript (ES-Module
   <img src="docs/screenshots/desktop.png" alt="Hauskontor im Desktop-Browser" width="820">
 </p>
 
+## Entstehung
+
+Idee, Konzept und Funktionsumfang stammen von mir, ebenso der Rahmen: eigener Server oder Programm, alle Daten lokal. Softwarearchitektur, Code, Tests, Texte und Grafiken sind nach meinen Vorgaben mit KI entstanden (Claude Opus 5.6, Vibe Coding). Der Code ist automatisch getestet, aber nicht vollständig von einem Menschen geprüft.
+
 ## Lizenz
 
 [MIT](LICENSE). Icons von [Lucide](https://lucide.dev) (ISC), siehe [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
